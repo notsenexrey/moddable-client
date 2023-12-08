@@ -12,7 +12,7 @@ local MessageDecomposer = {
         CONTROL_SUBWINDOWS = 37,
 
         -- Testing Network
-        PING_ID_BANDWITH_CHECK = 1,
+        PING_ID_BANDWIDTH_CHECK = 1,
 
         -- Graphics
         DRAW_FILLED_RECT_AT_Y_PLUS_ONE = 2,
