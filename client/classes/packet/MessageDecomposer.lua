@@ -2,14 +2,14 @@ local MessageDecomposer = {
     ENUMS_CMD = {
         UNKNOWN = 0,
 
-        -- Window Control
-        CREATE_WINDOW = 31,
-        ONE_FRAME_NO_INFO = 32,
-        ONE_FRAME_WITH_INFO = 33,
-        USER_INPUT = 34,
-        FRAME_RECEIVED = 35,
-        CLIENT_STATUS = 36,
-        CONTROL_SUBWINDOWS = 37,
+        -- Window Control (negative IDs so render commands dont conflict with window control commands)
+        CREATE_WINDOW = -1,
+        ONE_FRAME_NO_INFO = -2,
+        ONE_FRAME_WITH_INFO = -3,
+        USER_INPUT = -4,
+        FRAME_RECEIVED = -5,
+        CLIENT_STATUS = -6,
+        CONTROL_SUBWINDOWS = -7,
 
         -- Testing Network
         PING_ID_BANDWIDTH_CHECK = 1,

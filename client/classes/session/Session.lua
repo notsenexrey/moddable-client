@@ -99,40 +99,34 @@ function Session:login(name, password)
     end
 end
 
-local codes
+local codes = Packet.Controller.States
 function Session:setupController()
-    codes = Packet.Controller.States
     self.connection:settimeout(0)
     self.controller = Packet.Controller(self.connection)
 end
 
+local stateMessage = {
+    [codes.CLOSED] = 'connection has been closed',
+    [codes.ERROR] = 'error: %s',
+    [codes.TIMEOUT] = 'timed out receiving func'
+}
+
 -- todo: implement some hook module like in gmod with hooks like: predraw, ondraw (may supress rendering), postdraw
-local rcvdPk = 0
 function Session:tick(dt)
-
     local code, resp = self.controller:read(dt)
-    if code == codes.SUCCEED then
-        
-        rcvdPk = rcvdPk + 1
-        print('received packet #' .. rcvdPk)
-        for k, v in pairs(resp.parsed) do
-            print(k)
-        end
-
-    elseif code == codes.EMPTY then
-        --print()
-    elseif code == codes.CLOSED then
-        print('connection has been closed')
-    elseif code == codes.ERROR then
-        print('socket has dropped an error:', resp)
-    elseif code == codes.TIMEOUT then
-        print('timed out receiving func')
+    -- print(code, resp)
+    if code == codes.CLOSED or code == codes.ERROR or code == codes.TIMEOUT then
+        print(stateMessage[code]:format(tostring(resp)))
+        return code, nil
     end
     
-
+    return code, resp
 end
 
 function Session:shutdown()
+    if not self.isLoggedIn then return end
+    print('shutting down the connection')
+    self.isLoggedIn = false
     self.connection:shutdown()
 end
 

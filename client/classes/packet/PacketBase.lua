@@ -85,6 +85,7 @@ function Base:parseContent()
     local l, parsed = Packet.MessageDecomposer.DataTypes.ReadCommand(self.content, 1, Packet.MessageDecomposer.WindowMessages)
     if not l then return false end
     self.parsed = parsed
+    return true
 end
 
 setmetatable(Base, Base._META)

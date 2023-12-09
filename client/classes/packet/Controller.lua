@@ -40,15 +40,17 @@ Controller.States = {
 
 function Controller:read()
     local read, _, __ = socket.select(self._connection, nil, 0)
-    if #read == 0 then return self.States.EMPTY end
+    if #read == 0 then return self.States.EMPTY, 'No answer' end
 
     local header = Packet.Header(self)
     header, err = header:read()
-    if err == 'closed' then return self.States.CLOSED end
+    if err == 'closed' then return self.States.CLOSED, 'Connection was closed' end
     if err then return self.States.ERROR, err end
     
     local packet = Packet.PacketBase(self, header)
-    packet:read(header)
+    if not packet:read() then
+        return self.States.ERROR, 'failed reading packet'
+    end
     packet:parseContent()
 
     return self.States.SUCCEED, packet
