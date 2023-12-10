@@ -12,6 +12,7 @@ function love.load()
 
     Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer')
     Session = loadmodule('session', 'Session')
+    Graphics = loadmodule('graphics', 'Main')
 
     Session.Session:initialize()
     Session.Session:login('34111', '1')
@@ -20,9 +21,17 @@ end
 function love.update(dt)
     if Session.Session.isLoggedIn then
         local code, resp = Session.Session:tick(dt)
+        
+        if resp then
+            Graphics.Main:process(resp)
+        end
     end
 end
 
 function love.draw()
-
+    love.graphics.setColor({1, 1, 1, 1})
+    for k, v in pairs(Graphics.Main.Layers) do
+        
+        love.graphics.draw(v.canvas, v.x, v.y)
+    end
 end

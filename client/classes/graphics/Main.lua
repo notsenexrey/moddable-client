@@ -1,0 +1,326 @@
+local Main = { Commands = {}, WinCommands = {}, Layers = {},
+    getActiveLayer = function(self)
+        return self.Layers[self.activeId]
+    end
+}
+Main.Enums = Packet.MessageDecomposer.ENUMS_CMD
+local E = Main.Enums
+local C = Main.Commands
+local packetId = 0
+
+-- Window Control Commands
+do
+
+C[E.CREATE_WINDOW] = function(data)
+    love.window.setTitle(data.name)
+    love.window.setMode(data.w, data.h, {
+        vsync = 1,
+        stencil = false,
+        msaa = 0
+    })
+    print('!!! Graphics.main.lua CREATE_WINDOW func: set eventsListener mode to passed value')
+    C[E.CREATE_SUB_WINDOW]({
+        subwindowId = 0,
+        w = data.w,
+        h = data.h,
+        x = 0,
+        y = 0
+    })
+    Main.cursorX = 0
+    Main.cursorY = 0
+    Main.colorCache = {}
+    Main.resourceCache = {}
+end
+
+C[E.ONE_FRAME_NO_INFO] = function(data)
+    local layer = Main.active
+    if layer then
+        love.graphics.setColor(layer.currentColor)
+        love.graphics.setCanvas(layer.canvas)
+        print('set layer')
+    else
+        print('no active layer')
+    end
+
+    for orderedId, cmdData in ipairs(data.render) do
+        local foo = C[cmdData.id]
+        if foo then
+            -- print(Packet.MessageDecomposer.R_ENUMS_CMD[cmdData.id] or ('wtf'..cmdData.id))
+            foo(cmdData.data)
+        else
+            local errMsg = 'unregistered command id (packet id: %s, command id: %s, orderedId: %s)'
+            print(errMsg:format(packetId, cmdData.id, orderedId))
+            -- Session.Session:shutdown()
+        end
+    end
+
+    love.graphics.setCanvas()
+end
+
+-- same as no info, but excluding network bandwidth
+C[E.ONE_FRAME_WITH_INFO] = function(data)
+    print('info')
+    -- that's PING_ID_BANDWIDTH_CHECK command which is unnecessary to be sent to the server
+    data[#data] = nil
+    C[E.ONE_FRAME_NO_INFO](data)
+end
+
+C[E.CONTROL_SUBWINDOWS] = function(data)
+    C[data.instructions.id](data.instructions.data)
+end
+
+end
+
+-- Render Commands
+do
+    C[E.DRAW_FILLED_RECT_AT_Y_PLUS_ONE] = function(data)
+        Main.cursorY = Main.cursorY + Main.active.rectSizeH
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_X_PLUS_ONE] = function(data)
+        Main.cursorX = Main.cursorX + Main.active.rectSizeW
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_DY] = function(data)
+        Main.cursorY = Main.cursorY + Main.active.rectSizeH * data.delta
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_DX] = function(data)
+        Main.cursorX = Main.cursorX + Main.active.rectSizeW * data.delta
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_BLOCK_XY] = function(data)
+        Main.cursorX = data.x * Main.active.rectSizeW
+        Main.cursorY = data.y * Main.active.rectSizeH
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_XY] = function(data)
+        Main.cursorX = data.x
+        Main.cursorY = data.y
+        love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+    end
+
+    C[E.DRAW_FILLED_RECT_AT_Y_PLUS_ONE_REPEAT] = function(data)
+        for i = 1, data.repc do
+            C[E.DRAW_FILLED_RECT_AT_Y_PLUS_ONE]()
+        end
+    end
+
+    C[E.SET_FILLED_RECT_SIZE] = function(data)
+        print(data.w, data.h, 'setrectsize')
+        Main.active.rectSizeW = data.w
+        Main.active.rectSizeH = data.h
+    end
+
+    C[E.DRAW_PIXEL] = function(data)
+        love.graphics.rectangle('fill', data.x, data.y, 1, 1)
+    end
+
+    C[E.COPY_AREA] = function(data)
+        
+    end
+
+    local function normalizeColor(colorTable)
+        for k, v in pairs(colorTable) do
+            colorTable[k] = v / 255
+        end
+    end
+
+    C[E.SET_COLOR] = function(data)
+        local layer = Main:getActiveLayer()
+        local color = {data.r, data.g, data.b, 255}
+        normalizeColor(color)
+        layer.currentColor = color
+        love.graphics.setColor(color)
+    end
+
+    C[E.SET_COLOR_WITH_ALPHA] = function(data)
+        local layer = Main:getActiveLayer()
+        local color = {data.r, data.g, data.b, data.a}
+        normalizeColor(color)
+        layer.currentColor = color
+    end
+
+    -- Bitwise right shift
+    local function right_shift(num, shift)
+        return math.floor(num / 2 ^ shift)
+    end
+
+    -- Bitwise left shift
+    local function left_shift(num, shift)
+        return num * 2 ^ shift
+    end
+
+    -- Bitwise AND
+    local function bitwise_and(num1, num2)
+        local result = 0
+        local bit_mask = 1
+
+        while num1 > 0 and num2 > 0 do
+            local bit1 = num1 % 2
+            local bit2 = num2 % 2
+
+            if bit1 == 1 and bit2 == 1 then
+                result = result + bit_mask
+            end
+
+            num1 = math.floor(num1 / 2)
+            num2 = math.floor(num2 / 2)
+            bit_mask = bit_mask * 2
+        end
+
+        return result
+    end
+
+    C[E.SET_COLOR_BASED_ON_CACHE] = function(data)
+        local layer = Main:getActiveLayer()
+        local colorDelta = data.colorDelta
+        local r = right_shift(colorDelta, 5) - 4
+        local g = right_shift(bitwise_and(colorDelta, 31), 2) - 4
+        local b = bitwise_and(colorDelta, 3) - 2
+        local cachedColor = Main.colorCache[data.cacheid]
+        local color = {
+            cachedColor[1] + r/255,
+            cachedColor[2] + g/255,
+            cachedColor[3] + b/255,
+            1
+        }
+        -- normalizeColor(color)
+        layer.currentColor = color
+        love.graphics.setColor(color)
+    end
+
+    C[E.CACHE_CURRENT_COLOR] = function(data)
+        local cacheId = data.cacheid
+        local layer = Main:getActiveLayer()
+        local color = layer.currentColor
+        Main.colorCache[cacheId] = color
+    end
+
+    C[E.LOAD_COLOR_FROM_CACHE] = function(data)
+        local cacheId = data.cacheid
+        local layer = Main:getActiveLayer()
+        local color = Main.colorCache[cacheId]
+        layer.currentColor = color
+        if color then
+            love.graphics.setColor(color)
+        else
+            love.graphics.setColor({1,1,1,1})
+            print('trying to set an invalid color')
+        end
+    end
+
+end
+
+-- Draw Text Commands
+do
+    C[E.SET_ON_SCREEN_TEXT] = function(data)
+    
+    end
+
+    C[E.MOVE_ON_SCREEN_TEXT] = function(data)
+    
+    end
+end
+
+-- Sub Window Commands
+do
+    C[E.CREATE_SUB_WINDOW] = function(data)
+        print('creating subwin')
+        C[E.DESTROY_SUB_WINDOW](data)
+
+        print(('Creating subwindow with ID %i'):format(data.subwindowId))
+
+        local canvas = love.graphics.newCanvas(data.w, data.h)
+        -- layer:setFilter("nearest", "nearest")
+
+        Main.Layers[data.subwindowId] = {
+            canvas = canvas,
+            x = data.x,
+            y = data.y,
+            w = data.w,
+            h = data.h,
+            currentColor = {0,0,0,1},
+            rectSizeW = 1,
+            rectSizeH = 1
+        }
+
+        C[E.SWITCH_TO_SUB_WINDOW](data)
+    end
+
+    C[E.SWITCH_TO_SUB_WINDOW] = function(data)
+        print(('Switching subwindow focus with IDs %i -> %i'):format(Main.prevActiveID or 0, data.subwindowId))
+        local layer = Main.Layers[data.subwindowId]
+        Main.prevActiveID = Main.activeId
+        Main.activeId = data.subwindowId
+        Main.active = layer
+        -- love.graphics.setCanvas(layer.canvas)
+    end
+
+    C[E.SWITCH_BACK_TO_PREVIOUS_SUB_WINDOW] = function(data)
+        C[E.SWITCH_TO_SUB_WINDOW]({ subwindowId = data.subwindowId })
+    end
+
+    C[E.DESTROY_SUB_WINDOW] = function(data)
+        print(('Releasing canvas and clearing subwindow data with ID %s'):format(data.subwindowId))
+        local layer = Main.Layers[data.subwindowId]
+        if layer then
+            layer.canvas:release()
+            Main.Layers[data.subwindowId] = nil
+        end
+    end
+end
+
+-- Global Resources
+do
+    C[E.RESOURCE_TYPE_IMAGE_NO_DATA] = function(data)
+
+    end
+
+    C[E.RESOURCE_TYPE_PNG] = function(data)
+
+    end
+
+    C[E.RESOURCE_TYPE_IMAGE_RAW] = function(data)
+
+    end
+
+    C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA] = function(data)
+
+    end
+
+    C[E.RESOURCE_TYPE_SOUND_EFFECT] = function(data)
+
+    end
+
+    C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data)
+
+    end
+end
+
+function Main:process(data)
+    -- wasnt successfully decomposed
+    if not data.parsed then
+        return
+    end
+
+    packetId = packetId + 1 
+    print(('processing the packet %i'):format(packetId))
+
+    local winCtrlCmdId = data.parsed.id
+    local winCtrlCmds = data.parsed.data
+
+    if winCtrlCmdId < 0 and C[winCtrlCmdId] then
+        print(Packet.MessageDecomposer.R_ENUMS_CMD[winCtrlCmdId])
+        C[winCtrlCmdId](winCtrlCmds)
+    else
+        print(('failed calling window control command. id: %s, packetid: %s'):format(winCtrlCmdId, packetId))
+    end
+end
+
+return Main
