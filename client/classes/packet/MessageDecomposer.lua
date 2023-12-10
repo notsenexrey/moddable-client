@@ -93,7 +93,7 @@ function MessageDecomposer.DataTypes.ReadCommand(buffer, ptr, instrSet)
         return 1, {
             id = E.LOAD_COLOR_FROM_CACHE,
             data = {
-                cacheId = string.byte(commandId) - 30
+                cacheid = string.byte(commandId) - 30
             }
         }
     end
