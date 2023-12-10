@@ -58,7 +58,6 @@ end
 
 -- same as no info, but excluding network bandwidth
 C[E.ONE_FRAME_WITH_INFO] = function(data)
-    print('info')
     -- that's PING_ID_BANDWIDTH_CHECK command which is unnecessary to be sent to the server
     data[#data] = nil
     C[E.ONE_FRAME_NO_INFO](data)
@@ -111,17 +110,34 @@ do
     end
 
     C[E.SET_FILLED_RECT_SIZE] = function(data)
-        print(data.w, data.h, 'setrectsize')
         Main.active.rectSizeW = data.w
         Main.active.rectSizeH = data.h
     end
 
     C[E.DRAW_PIXEL] = function(data)
-        love.graphics.rectangle('fill', data.x, data.y, 1, 1)
+        love.graphics.points(data.x, data.y)
     end
 
     C[E.COPY_AREA] = function(data)
-        
+        local signX = (data.destxsign == 0) and 1 or -1
+        local offsetX = data.destx * signX
+        local signY = (data.destysign == 0) and 1 or -1
+        local offsetY = data.desty * signY
+
+        local r,g,b,a = love.graphics.getColor()
+        love.graphics.setColor({1,1,1,1})
+
+        local buffer = love.graphics.newCanvas(data.w, data.h)
+        local prevCanvas = love.graphics.getCanvas()
+
+        love.graphics.setCanvas(buffer)
+        love.graphics.draw(prevCanvas, -data.srcx, -data.srcy)
+
+        love.graphics.setCanvas(prevCanvas)
+        love.graphics.draw(buffer, offsetX, offsetY)
+
+        buffer:release()
+        love.graphics.setColor({r,g,b,a})
     end
 
     local function normalizeColor(colorTable)
