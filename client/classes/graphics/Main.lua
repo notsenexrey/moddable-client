@@ -246,10 +246,7 @@ end
 -- Sub Window Commands
 do
     C[E.CREATE_SUB_WINDOW] = function(data)
-        print('creating subwin')
         C[E.DESTROY_SUB_WINDOW](data)
-
-        print(('Creating subwindow with ID %i'):format(data.subwindowId))
 
         local canvas = love.graphics.newCanvas(data.w, data.h)
         -- layer:setFilter("nearest", "nearest")
@@ -269,20 +266,26 @@ do
     end
 
     C[E.SWITCH_TO_SUB_WINDOW] = function(data)
-        print(('Switching subwindow focus with IDs %i -> %i'):format(Main.prevActiveID or 0, data.subwindowId))
-        local layer = Main.Layers[data.subwindowId]
-        Main.prevActiveID = Main.activeId
-        Main.activeId = data.subwindowId
+        local prev = Main.activeId
+        local new = data.subwindowId
+        local layer = Main.Layers[new]
+        Main.prevActiveID = prev
+        Main.activeId = new
         Main.active = layer
-        -- love.graphics.setCanvas(layer.canvas)
+        love.graphics.setCanvas(layer.canvas)
     end
 
     C[E.SWITCH_BACK_TO_PREVIOUS_SUB_WINDOW] = function(data)
-        C[E.SWITCH_TO_SUB_WINDOW]({ subwindowId = data.subwindowId })
+        local prev = Main.activeId
+        local new = Main.prevActiveID
+        local layer = Main.Layers[new]
+        Main.prevActiveID = prev
+        Main.activeId = new
+        Main.active = layer
+        love.graphics.setCanvas(layer.canvas)
     end
 
     C[E.DESTROY_SUB_WINDOW] = function(data)
-        print(('Releasing canvas and clearing subwindow data with ID %s'):format(data.subwindowId))
         local layer = Main.Layers[data.subwindowId]
         if layer then
             layer.canvas:release()
@@ -331,11 +334,13 @@ function Main:process(data)
     local winCtrlCmds = data.parsed.data
 
     if winCtrlCmdId < 0 and C[winCtrlCmdId] then
-        print(Packet.MessageDecomposer.R_ENUMS_CMD[winCtrlCmdId])
+        -- print(Packet.MessageDecomposer.R_ENUMS_CMD[winCtrlCmdId])
         C[winCtrlCmdId](winCtrlCmds)
     else
         print(('failed calling window control command. id: %s, packetid: %s'):format(winCtrlCmdId, packetId))
     end
+
+    love.graphics.setCanvas()
 end
 
 return Main
