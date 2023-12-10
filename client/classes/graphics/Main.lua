@@ -33,13 +33,12 @@ C[E.CREATE_WINDOW] = function(data)
 end
 
 C[E.ONE_FRAME_NO_INFO] = function(data)
+    Main.activeId = 0
+    Main.active = Main.Layers[0]
     local layer = Main.active
     if layer then
         love.graphics.setColor(layer.currentColor)
         love.graphics.setCanvas(layer.canvas)
-        print('set layer')
-    else
-        print('no active layer')
     end
 
     for orderedId, cmdData in ipairs(data.render) do
