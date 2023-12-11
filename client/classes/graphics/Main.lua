@@ -392,31 +392,8 @@ do
         local resources = Main.resourceCache
         local sound = resources[resourceId]
         if not sound then return end
-        local volume = data.volume / 255
-        local src
-        if data.pan ~= 0 and data.pan ~= 255 and sound.sdata:getChannelCount()>1 then
-            if not sound.downmix then
-                print('downmix',resourceId)
-                local s = love.sound.newSoundData(sound.sdata:getSampleCount(),sound.sdata:getSampleRate(),sound.sdata:getBitDepth(),1)
-                for i=0,s:getSampleCount()-1 do
-                    s:setSample(i,sound.sdata:getSample(i,1))
-                end
-                sound.downmix=s
-            end
-            src = love.audio.newSource(sound.downmix)
-            local x
-            if data.pan < 128 then -- R
-                x = -data.pan / 127
-            else -- L
-                x = math.min(1 - (data.pan - 129) / 127, 1)
-            end
-            x = x / volume
-            local y = math.sqrt(1 - x * x) / volume
-            src:setPosition(x, y, 0)
-        else
-            src = love.audio.newSource(sound.sdata)
-        end
-        print('playing sound')
+        local volume = data.volume
+        local src = love.audio.newSource(sound.sdata)
         src:setVolume(volume)
         src:play()
         Main.playingSounds[data.instance] = src
