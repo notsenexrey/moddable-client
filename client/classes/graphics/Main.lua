@@ -392,7 +392,7 @@ do
         local resources = Main.resourceCache
         local sound = resources[resourceId]
         if not sound then return end
-        local volume = data.volume
+        local volume = data.volume / 255
         local src = love.audio.newSource(sound.sdata)
         src:setVolume(volume)
         src:play()
