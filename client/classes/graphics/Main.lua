@@ -247,11 +247,39 @@ end
 -- Draw Text Commands
 do
     C[E.SET_ON_SCREEN_TEXT] = function(data)
-    
+        local str = data.textContent
+        local textId = data.textId
+        if str == '' then
+            Main.active.textList[textId] = nil
+            return
+        end
+        local x = data.x
+        local y = data.y
+        local shift = data.lineShift
+        local style = data.style
+        local font = love.graphics.getFont() -- data.font
+
+        local text = {
+            x = x,
+            y = y,
+            string = str,
+            font = font,
+            shift = shift,
+            color = Main.active.currentColor
+        }
+        Main.active.textList[textId] = text
     end
 
     C[E.MOVE_ON_SCREEN_TEXT] = function(data)
-    
+        local textId = data.textId
+        local x = data.x
+        local y = data.y
+        local shift = data.lineShift
+
+        local text = Main.active.textList[textId]
+        text.x = x
+        text.y = y
+        text.shift = shift
     end
 end
 
@@ -271,7 +299,8 @@ do
             h = data.h,
             currentColor = {0,0,0,1},
             rectSizeW = 1,
-            rectSizeH = 1
+            rectSizeH = 1,
+            textList = {}
         }
 
         C[E.SWITCH_TO_SUB_WINDOW](data)
