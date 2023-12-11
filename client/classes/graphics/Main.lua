@@ -29,6 +29,7 @@ C[E.CREATE_WINDOW] = function(data)
     Main.cursorY = 0
     Main.colorCache = {}
     Main.resourceCache = {}
+    Main.playingSounds = {}
 end
 
 C[E.ONE_FRAME_NO_INFO] = function(data)
@@ -388,11 +389,58 @@ do
     end
 
     C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA] = function(data, resourceId)
-
+        local resources = Main.resourceCache
+        local sound = resources[resourceId]
+        if not sound then return end
+        local volume = data.volume / 255
+        local src
+        if data.pan ~= 0 and data.pan ~= 255 and sound.sdata:getChannelCount()>1 then
+            if not sound.downmix then
+                print('downmix',resourceId)
+                local s = love.sound.newSoundData(sound.sdata:getSampleCount(),sound.sdata:getSampleRate(),sound.sdata:getBitDepth(),1)
+                for i=0,s:getSampleCount()-1 do
+                    s:setSample(i,sound.sdata:getSample(i,1))
+                end
+                sound.downmix=s
+            end
+            src = love.audio.newSource(sound.downmix)
+            local x
+            if data.pan < 128 then -- R
+                x = -data.pan / 127
+            else -- L
+                x = math.min(1 - (data.pan - 129) / 127, 1)
+            end
+            x = x / volume
+            local y = math.sqrt(1 - x * x) / volume
+            src:setPosition(x, y, 0)
+        else
+            src = love.audio.newSource(sound.sdata)
+        end
+        print('playing sound')
+        src:setVolume(volume)
+        src:play()
+        Main.playingSounds[data.instance] = src
     end
 
     C[E.RESOURCE_TYPE_SOUND_EFFECT] = function(data, resourceId)
-
+        if Main.resourceCache[resourceId] then
+            C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA](data, resourceId)
+        else
+            local name = data.data .. '.ogg'
+            local url = 'https://www.aberoth.com/resource/' .. name
+            local onSucceed = function(responce)
+                print('Downloaded sound ' .. name)
+                local sound = love.sound.newSoundData('cache/' .. name)
+                Main.resourceCache[resourceId] = {
+                    sdata = sound
+                }
+                C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA](data, resourceId)
+            end
+            local onFailed = function(responce)
+                print('Failed downloading audio ' .. name .. ' with error code ' .. responce.code)
+            end
+            TaskManager:create(url, name, onSucceed, onFailed)
+        end
     end
 
     C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data, resourceId)

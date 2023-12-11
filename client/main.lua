@@ -29,6 +29,7 @@ function love.update(dt)
 end
 
 function love.draw()
+    TaskManager:update()
     love.graphics.setColor({1, 1, 1, 1})
     for k, v in pairs(Graphics.Main.Layers) do
         
