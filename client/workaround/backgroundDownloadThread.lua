@@ -1,5 +1,4 @@
 local taskId, writeChannel, readChannel = ...
-print(taskId, writeChannel, readChannel)
 local https = require('https')
 
 local _print = print
