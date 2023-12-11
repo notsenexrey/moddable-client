@@ -308,27 +308,65 @@ end
 
 -- Global Resources
 do
-    C[E.RESOURCE_TYPE_IMAGE_NO_DATA] = function(data)
+    C[E.RESOURCE_TYPE_IMAGE_NO_DATA] = function(data, resourceId)
+        local resource = Main.resourceCache[resourceId]
+        local color = { love.graphics.getColor() }
+        love.graphics.setColor { 1, 1, 1, 1 }
+        love.graphics.draw(resource.texture, data.x, data.y)
+        love.graphics.setColor(color)    
+    end
+
+    C[E.RESOURCE_TYPE_PNG] = function(data, resourceId)
+        local resources = Main.resourceCache
+        local resource = resources[resourceId]
+        if not (resource and resource.texture) then
+            local t = love.graphics.newImage(love.filesystem.newFileData(data.data,'a.png'))
+            resource = {
+                texture = t,
+                w = t:getWidth(),
+                h = t:getHeight()
+            }
+            resources[resourceId] = resource
+        end
+        
+        C[E.RESOURCE_TYPE_IMAGE_NO_DATA](data, resourceId)
+    end
+
+    C[E.RESOURCE_TYPE_IMAGE_RAW] = function(data, resourceId)
+        local prevCanvas = love.graphics.getCanvas()
+        local pic = data.data
+        local w = string.byte(pic, 1)
+        local h = string.byte(pic, 2)
+        local l = #pic
+        local rt = love.graphics.newCanvas(w, h)
+        love.graphics.setCanvas(rt)
+            local c = 0
+            while c < (l - 2) / 4 do	
+                local x = 3 + c * 4
+                local r, g, b, a = string.byte(pic, x, x + 3)
+                love.graphics.setColor { r / 255, g / 255, b / 255, a / 255 }
+                love.graphics.rectangle('fill', c % w, math.floor(c / w), 1, 1)
+                c = c + 1
+            end
+        love.graphics.setCanvas(prevCanvas)
+        Main.resourceCache[resourceId] = {
+            texture = rt,
+            w = w,
+            h = h
+        }
+
+        C[E.RESOURCE_TYPE_IMAGE_NO_DATA](data, resourceId)
+    end
+
+    C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA] = function(data, resourceId)
 
     end
 
-    C[E.RESOURCE_TYPE_PNG] = function(data)
+    C[E.RESOURCE_TYPE_SOUND_EFFECT] = function(data, resourceId)
 
     end
 
-    C[E.RESOURCE_TYPE_IMAGE_RAW] = function(data)
-
-    end
-
-    C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA] = function(data)
-
-    end
-
-    C[E.RESOURCE_TYPE_SOUND_EFFECT] = function(data)
-
-    end
-
-    C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data)
+    C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data, resourceId)
 
     end
 end
