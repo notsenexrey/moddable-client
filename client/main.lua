@@ -10,6 +10,7 @@ function love.load()
     md5 = require('md5')
     socket = require('socket')
 
+    TaskManager = require('workaround/backgroundDownload')
     Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer')
     Session = loadmodule('session', 'Session')
     Graphics = loadmodule('graphics', 'Main')
@@ -29,10 +30,17 @@ function love.update(dt)
 end
 
 function love.draw()
+    local font = love.graphics.getFont()
     TaskManager:update()
-    love.graphics.setColor({1, 1, 1, 1})
-    for k, v in pairs(Graphics.Main.Layers) do
-        
-        love.graphics.draw(v.canvas, v.x, v.y)
+    for layerId, layer in pairs(Graphics.Main.Layers) do
+        love.graphics.setColor({1, 1, 1, 1})
+        love.graphics.draw(layer.canvas, layer.x, layer.y)
+
+        for textId, textContent in pairs(layer.textList) do
+            love.graphics.setColor(textContent.color)
+            
+            local text = love.graphics.newText(font, textContent.string)
+            love.graphics.draw(text, textContent.x - text:getWidth() * .5, textContent.y - text:getHeight() - text:getHeight() * (textContent.shift + 1))
+        end
     end
 end
