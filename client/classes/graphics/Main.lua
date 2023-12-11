@@ -444,7 +444,12 @@ do
     end
 
     C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data, resourceId)
-
+        local playingSounds = Main.playingSounds
+        local sound = playingSounds[data.instance]
+        if not sound then return end
+        sound:stop()
+        sound:release()
+        playingSounds[data.instance] = nil
     end
 end
 
