@@ -10,6 +10,7 @@ local MessageDecomposer = {
         FRAME_RECEIVED = -5,
         CLIENT_STATUS = -6,
         CONTROL_SUBWINDOWS = -7,
+        USE_GLOBAL_RESOURCE = -8,
 
         -- Testing Network
         PING_ID_BANDWIDTH_CHECK = 1,
@@ -177,56 +178,54 @@ MessageDecomposer.SubWindowMessages = {
 }
 
 MessageDecomposer.GResourceMessage = {
-    {
-        ['\x00'] = {
-            name = E.RESOURCE_TYPE_IMAGE_NO_DATA,
-            args = {
-                { 'x', D.ReadShort },
-                { 'y', D.ReadShort },
-            }
-        },
-        ['\x01'] = {
-            name = E.RESOURCE_TYPE_PNG,
-            args = {
-                { 'x', D.ReadShort },
-                { 'y', D.ReadShort },
-                { 'data', D.ReadData }
-            }
-        },
-        ['\x05'] = {
-            name = E.RESOURCE_TYPE_IMAGE_RAW,
-            args = {
-                { 'x', D.ReadShort },
-                { 'y', D.ReadShort },
-                { 'data', D.ReadData }
-            }
-        },
-        ['\x02'] = {
-            name = E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA,
-            args = {
-                { 'pan', D.ReadByte },
-                { 'volume', D.ReadByte },
-                { 'instance', D.ReadShort }
-            }
-        },
-        ['\x03'] = {
-            name = E.RESOURCE_TYPE_SOUND_EFFECT,
-            args = {
-                { 'pan', D.ReadByte },
-                { 'volume', D.ReadByte },
-                { 'instance', D.ReadShort },
-                { 'data', D.ReadData }
-            }
-        },
-        ['\x06'] = {
-            name = E.RESOURCE_TYPE_STOP_SOUND_EFFECT,
-            args = {
-                { 'pan', D.ReadByte },
-                { 'volume', D.ReadByte },
-                { 'instance', D.ReadShort }
-            }
+    ['\x00'] = {
+        id = E.RESOURCE_TYPE_IMAGE_NO_DATA,
+        args = {
+            { 'x', D.ReadShort },
+            { 'y', D.ReadShort },
         }
-    }    
+    },
+    ['\x01'] = {
+        id = E.RESOURCE_TYPE_PNG,
+        args = {
+            { 'x', D.ReadShort },
+            { 'y', D.ReadShort },
+            { 'data', D.ReadData }
+        }
+    },
+    ['\x05'] = {
+        id = E.RESOURCE_TYPE_IMAGE_RAW,
+        args = {
+            { 'x', D.ReadShort },
+            { 'y', D.ReadShort },
+            { 'data', D.ReadData }
+        }
+    },
+    ['\x02'] = {
+        id = E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA,
+        args = {
+            { 'pan', D.ReadByte },
+            { 'volume', D.ReadByte },
+            { 'instance', D.ReadShort }
+        }
+    },
+    ['\x03'] = {
+        id = E.RESOURCE_TYPE_SOUND_EFFECT,
+        args = {
+            { 'pan', D.ReadByte },
+            { 'volume', D.ReadByte },
+            { 'instance', D.ReadShort },
+            { 'data', D.ReadData }
+        }
+    },
+    ['\x06'] = {
+        id = E.RESOURCE_TYPE_STOP_SOUND_EFFECT,
+        args = {
+            { 'pan', D.ReadByte },
+            { 'volume', D.ReadByte },
+            { 'instance', D.ReadShort }
+        }
+    }
 }
 
 MessageDecomposer.WindowMessages = {
@@ -242,7 +241,7 @@ MessageDecomposer.WindowMessages = {
         }
     },
     ['\x1a'] = {
-        id = E.RESOURCE_TYPE_IMAGE_NO_DATA,
+        id = E.USE_GLOBAL_RESOURCE,
         args = {
             { 'rsrcId', D.ReadShort },
             { 'rsrcData', D.ReadCommand, MessageDecomposer.GResourceMessage }
