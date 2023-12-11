@@ -6,7 +6,6 @@ local Main = { Commands = {}, WinCommands = {}, Layers = {},
 Main.Enums = Packet.MessageDecomposer.ENUMS_CMD
 local E = Main.Enums
 local C = Main.Commands
-local packetId = 0
 
 -- Window Control Commands
 do
@@ -327,17 +326,12 @@ function Main:process(data)
         return
     end
 
-    packetId = packetId + 1 
-    print(('processing the packet %i'):format(packetId))
-
     local winCtrlCmdId = data.parsed.id
     local winCtrlCmds = data.parsed.data
 
     if winCtrlCmdId < 0 and C[winCtrlCmdId] then
         -- print(Packet.MessageDecomposer.R_ENUMS_CMD[winCtrlCmdId])
         C[winCtrlCmdId](winCtrlCmds)
-    else
-        print(('failed calling window control command. id: %s, packetid: %s'):format(winCtrlCmdId, packetId))
     end
 
     love.graphics.setCanvas()
