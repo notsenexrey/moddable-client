@@ -29,6 +29,13 @@ function love.update(dt)
     end
 end
 
+local IGNORE_OFFSET = {
+    [2] = true,
+    [3] = true,
+    [4] = true,
+    [65001] = true,
+    [65535] = true
+}
 function love.draw()
     local font = love.graphics.getFont()
     TaskManager:update()
@@ -40,7 +47,11 @@ function love.draw()
             love.graphics.setColor(textContent.color)
             
             local text = love.graphics.newText(font, textContent.string)
-            love.graphics.draw(text, textContent.x - text:getWidth() * .5, textContent.y - text:getHeight() - text:getHeight() * (textContent.shift + 1))
+            local x, y = textContent.x, textContent.y
+            if not IGNORE_OFFSET[textId] then
+                x, y = x - text:getWidth() * .5, y - text:getHeight() - text:getHeight() * (textContent.shift + 1)
+            end
+            love.graphics.draw(text, x, y)
         end
     end
 end

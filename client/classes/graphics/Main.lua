@@ -247,18 +247,69 @@ end
 
 -- Draw Text Commands
 do
+    local color_white = {1, 1, 1, 1}
+    local STATIC_COLOR = {
+        [2] = color_white,
+        [3] = {1, 252/255, 191/255, 1},
+        [4] = color_white,
+        [5] = color_white
+    }
+    local STATIC_POSITION = {
+        [2] = function(layer, text, x, y)
+            x = 10
+            y = layer.h - text:getHeight() - 5
+            return x, y
+        end,
+        [3] = function(layer, text, x, y)
+            x = 10
+            y = layer.h - text:getHeight() * 2 - 5
+            return x, y
+        end,
+        [4] = function(layer, text, x, y)
+            x = (layer.w - text:getWidth()) * 0.5
+            y = 10
+            return x, y
+        end,
+        [65001] = function(layer, text, x, y)
+            x = 10
+            y = 10
+            return x, y
+        end,
+        [65535] = function(layer, text, x, y)
+            x = x
+            y = (layer.h - text:getHeight()) * 0.5
+            return x, y
+        end
+    }
+
     C[E.SET_ON_SCREEN_TEXT] = function(data)
         local str = data.textContent
         local textId = data.textId
+
+        if textId == 0 then
+            Main.active.textList = {
+                [4] = Main.active.textList[4]
+            }
+            return
+        end
+
         if str == '' then
             Main.active.textList[textId] = nil
             return
         end
+
+        local color = STATIC_COLOR[textId] or Main.active.currentColor
+
         local x = data.x
         local y = data.y
         local shift = data.lineShift
         local style = data.style
-        local font = love.graphics.getFont() -- data.font
+        local font = love.graphics.getFont()
+
+        if STATIC_POSITION[textId] then
+            local text = love.graphics.newText(font, str)
+            x, y = STATIC_POSITION[textId](Main.active, text, x, y)
+        end
 
         local text = {
             x = x,
@@ -266,7 +317,7 @@ do
             string = str,
             font = font,
             shift = shift,
-            color = Main.active.currentColor
+            color = color
         }
         Main.active.textList[textId] = text
     end
@@ -276,6 +327,23 @@ do
         local x = data.x
         local y = data.y
         local shift = data.lineShift
+
+        if textId == 0 then
+            Main.active.textList = {
+                [4] = Main.active.textList[4]
+            }
+            return
+        end
+
+        if str == '' then
+            Main.active.textList[textId] = nil
+            return
+        end
+
+        if STATIC_POSITION[textId] then
+            local text = love.graphics.newText(font, str)
+            x, y = STATIC_POSITION[textId](Main.active, text, x, y)
+        end
 
         local text = Main.active.textList[textId]
         text.x = x
