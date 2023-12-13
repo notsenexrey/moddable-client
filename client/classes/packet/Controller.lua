@@ -56,8 +56,28 @@ function Controller:read()
     return self.States.SUCCEED, packet
 end
 
-function Controller:send(commands)
-
+function Controller:send(command)
+    local connection = Session.Session.connection
+    if connection then
+        local header = '\xff' 
+        connection:settimeout(3)
+        local msg = table.concat({
+            '\xff',
+            string.char(math.floor( #command / 256 ) % 256),
+            string.char(#command % 256),
+            command
+        })
+        local lastByteIndex, errorMessage, lastByteIndexOnError = connection:send(msg)
+        if not lastByteIndex then
+            if errorMessage == 'timeout' then
+                print('sending packet process has timed out')
+            elseif errorMessage == 'closed' then
+                print('cannot send a packet because connection is closed')
+            else
+                print('failed sending packet', errorMessage)
+            end
+        end
+    end
 end
 
 setmetatable(Controller, Controller._META)

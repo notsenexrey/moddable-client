@@ -11,13 +11,23 @@ function love.load()
     socket = require('socket')
 
     TaskManager = require('workaround/backgroundDownload')
-    Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer')
+    Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer', 'MessageBuilder')
     Session = loadmodule('session', 'Session')
     Graphics = loadmodule('graphics', 'Main')
+    UserInput = loadmodule('userinput', 'ScancodeAdapter', 'Handler')
 
     Session.Session:initialize()
     Session.Session:login('34111', '1')
 end
+
+function love.keypressed(key, scancode, isrepeat)
+    if isrepeat then return end
+    UserInput.Handler:keyboard(scancode, true)
+ end
+
+ function love.keyreleased(key, scancode)
+    UserInput.Handler:keyboard(scancode, false)
+ end
 
 function love.update(dt)
     if Session.Session.isLoggedIn then

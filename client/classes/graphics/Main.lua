@@ -1,11 +1,22 @@
-local Main = { Commands = {}, WinCommands = {}, Layers = {},
-    getActiveLayer = function(self)
-        return self.Layers[self.activeId]
-    end
-}
+local Main = { Commands = {}, WinCommands = {}, Layers = {} }
 Main.Enums = Packet.MessageDecomposer.ENUMS_CMD
 local E = Main.Enums
 local C = Main.Commands
+
+-- Looking up for top subwin under mouse
+local function isBetween(x, min, max)
+    return x >= min and x <= max
+end
+
+function Main:getHoveredPanel(self, x, y)
+    local top = 0
+    for k, v in pairs(self.Layers) do
+        if k > top and isBetween(x, v.x, v.x + v.w) and isBetween(y, v.y, v.y + v.h) then
+            top = k
+        end
+    end
+    return top
+end
 
 -- Window Control Commands
 do
@@ -25,6 +36,7 @@ C[E.CREATE_WINDOW] = function(data)
         x = 0,
         y = 0
     })
+    Main.windowId = data.winid
     Main.cursorX = 0
     Main.cursorY = 0
     Main.colorCache = {}
@@ -160,7 +172,7 @@ do
     end
 
     C[E.SET_COLOR] = function(data)
-        local layer = Main:getActiveLayer()
+        local layer = Main.active
         local color = {data.r, data.g, data.b, 255}
         normalizeColor(color)
         layer.currentColor = color
@@ -168,7 +180,7 @@ do
     end
 
     C[E.SET_COLOR_WITH_ALPHA] = function(data)
-        local layer = Main:getActiveLayer()
+        local layer = Main.active
         local color = {data.r, data.g, data.b, data.a}
         normalizeColor(color)
         layer.currentColor = color
@@ -206,12 +218,16 @@ do
     end
 
     C[E.SET_COLOR_BASED_ON_CACHE] = function(data)
-        local layer = Main:getActiveLayer()
+        local layer = Main.active
         local colorDelta = data.colorDelta
         local r = right_shift(colorDelta, 5) - 4
         local g = right_shift(bitwise_and(colorDelta, 31), 2) - 4
         local b = bitwise_and(colorDelta, 3) - 2
         local cachedColor = Main.colorCache[data.cacheid]
+        if not cachedColor then
+            print('cachedColor is nil')
+            return
+        end
         local color = {
             cachedColor[1] + r/255,
             cachedColor[2] + g/255,
@@ -225,14 +241,14 @@ do
 
     C[E.CACHE_CURRENT_COLOR] = function(data)
         local cacheId = data.cacheid
-        local layer = Main:getActiveLayer()
+        local layer = Main.active
         local color = layer.currentColor
         Main.colorCache[cacheId] = color
     end
 
     C[E.LOAD_COLOR_FROM_CACHE] = function(data)
         local cacheId = data.cacheid
-        local layer = Main:getActiveLayer()
+        local layer = Main.active
         local color = Main.colorCache[cacheId]
         layer.currentColor = color
         if color then
@@ -346,6 +362,10 @@ do
         end
 
         local text = Main.active.textList[textId]
+        if not text then
+            print('trying to move an invalid text')
+            return
+        end
         text.x = x
         text.y = y
         text.shift = shift
