@@ -492,19 +492,25 @@ do
             C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA](data, resourceId)
         else
             local name = data.data .. '.ogg'
-            local url = 'https://www.aberoth.com/resource/' .. name
-            local onSucceed = function(responce)
-                print('Downloaded sound ' .. name)
-                local sound = love.sound.newSoundData('cache/' .. name)
-                Main.resourceCache[resourceId] = {
-                    sdata = sound
-                }
+            if love.filesystem.getInfo( 'cache/' .. name ) then
+                local sound = assert(love.sound.newSoundData('cache/' .. name))
+                Main.resourceCache[resourceId] = { sdata = sound }
                 C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA](data, resourceId)
+            else
+                local url = 'https://www.aberoth.com/resource/' .. name
+                local onSucceed = function(responce)
+                    print('Downloaded sound ' .. name)
+                    local sound = love.sound.newSoundData('cache/' .. name)
+                    Main.resourceCache[resourceId] = {
+                        sdata = sound
+                    }
+                    C[E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA](data, resourceId)
+                end
+                local onFailed = function(responce)
+                    print('Failed downloading audio ' .. name .. ' with error code ' .. responce.code)
+                end
+                TaskManager:create(url, name, onSucceed, onFailed)
             end
-            local onFailed = function(responce)
-                print('Failed downloading audio ' .. name .. ' with error code ' .. responce.code)
-            end
-            TaskManager:create(url, name, onSucceed, onFailed)
         end
     end
 
