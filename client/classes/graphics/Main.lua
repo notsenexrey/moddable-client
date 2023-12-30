@@ -78,15 +78,6 @@ C[E.CONTROL_SUBWINDOWS] = function(data)
     C[data.instructions.id](data.instructions.data)
 end
 
-local GLOBAL_RESOURCE_REDIRECT = {
-    [0] = E.RESOURCE_TYPE_IMAGE_NO_DATA,
-    [1] = E.RESOURCE_TYPE_PNG,
-    [2] = E.RESOURCE_TYPE_SOUND_EFFECT_NO_DATA,
-    [3] = E.RESOURCE_TYPE_SOUND_EFFECT,
-    [5] = E.RESOURCE_TYPE_IMAGE_RAW,
-    [6] = E.RESOURCE_TYPE_STOP_SOUND_EFFECT
-}
-
 C[E.USE_GLOBAL_RESOURCE] = function(data)
     C[data.rsrcData.id](data.rsrcData.data, data.rsrcId)
 end
