@@ -88,6 +88,7 @@ function MessageDecomposer.DataTypes.ReadCommand(buffer, ptr, instrSet)
     local l = 1
     local commandId = string.sub(buffer, ptr, ptr)
     local ptr = ptr + l
+    instrSet = instrSet or MessageDecomposer.WindowMessages
 
     if string.byte(commandId) > 29 then
         -- print('LOAD_COLOR_FROM_CACHE')
@@ -267,7 +268,9 @@ MessageDecomposer.WindowMessages = {
        id = E.ONE_FRAME_WITH_INFO,
         args = {
             { 'render', D.ReadCommandList },
-            { 'nwtest', function(...) print('nwtest', ...) end }
+            { 'nwtest', function(buffer, ptr)
+                return 4, nil
+            end }
         }
     },
     ['\x0b'] = {

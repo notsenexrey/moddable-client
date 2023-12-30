@@ -71,7 +71,6 @@ end
 -- same as no info, but excluding network bandwidth
 C[E.ONE_FRAME_WITH_INFO] = function(data)
     -- that's PING_ID_BANDWIDTH_CHECK command which is unnecessary to be sent to the server
-    data[#data] = nil
     C[E.ONE_FRAME_NO_INFO](data)
 end
 
