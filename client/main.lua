@@ -37,6 +37,7 @@ function love.update(dt)
             Graphics.Main:process(resp)
         end
     end
+    TaskManager:update()
 end
 
 local IGNORE_OFFSET = {
@@ -48,7 +49,6 @@ local IGNORE_OFFSET = {
 }
 function love.draw()
     local font = love.graphics.getFont()
-    TaskManager:update()
     for layerId, layer in pairs(Graphics.Main.Layers) do
         love.graphics.setColor({1, 1, 1, 1})
         love.graphics.draw(layer.canvas, layer.x, layer.y)
