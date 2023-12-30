@@ -1,3 +1,18 @@
+function string:split( inSplitPattern, outResults )
+    if not outResults then
+      outResults = { }
+    end
+    local theStart = 1
+    local theSplitStart, theSplitEnd = string.find( self, inSplitPattern, theStart )
+    while theSplitStart do
+      table.insert( outResults, string.sub( self, theStart, theSplitStart-1 ) )
+      theStart = theSplitEnd + 1
+      theSplitStart, theSplitEnd = string.find( self, inSplitPattern, theStart )
+    end
+    table.insert( outResults, string.sub( self, theStart ) )
+    return outResults
+end
+
 function love.load()
     local function loadmodule(packetName, ...)
         local module = {}
@@ -47,21 +62,29 @@ local IGNORE_OFFSET = {
     [65001] = true,
     [65535] = true
 }
+
 function love.draw()
     local font = love.graphics.getFont()
+    local textHeight = font:getHeight()
     for layerId, layer in pairs(Graphics.Main.Layers) do
         love.graphics.setColor({1, 1, 1, 1})
         love.graphics.draw(layer.canvas, layer.x, layer.y)
-
         for textId, textContent in pairs(layer.textList) do
-            love.graphics.setColor(textContent.color)
-            
-            local text = love.graphics.newText(font, textContent.string)
             local x, y = textContent.x, textContent.y
-            if not IGNORE_OFFSET[textId] then
-                x, y = x - text:getWidth() * .5, y - text:getHeight() - text:getHeight() * (textContent.shift + 1)
+            if IGNORE_OFFSET[textId] then
+                local text = love.graphics.newText(font, textContent.string)
+                love.graphics.setColor(textContent.color)
+                love.graphics.draw(text, math.floor(x), math.floor(y - font:getHeight() * textContent.shift))
+            else
+                local splittedText = textContent.string:split('\n')
+                for lineId, lineString in ipairs(splittedText) do
+                    local text = love.graphics.newText(font, lineString)
+                    local x = x - text:getWidth() * 0.5
+                    local y = y - (#splittedText - lineId + textContent.shift + 2) * textHeight
+                    love.graphics.setColor(textContent.color)
+                    love.graphics.draw(text, math.floor(x), math.floor(y))    
+                end
             end
-            love.graphics.draw(text, x, y)
         end
     end
 end

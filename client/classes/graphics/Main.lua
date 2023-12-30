@@ -268,7 +268,7 @@ do
         end,
         [3] = function(layer, text, x, y)
             x = 10
-            y = layer.h - text:getHeight() * 2 - 5
+            y = layer.h - 10
             return x, y
         end,
         [4] = function(layer, text, x, y)
