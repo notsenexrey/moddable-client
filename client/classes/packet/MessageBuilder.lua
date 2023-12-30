@@ -49,7 +49,7 @@ end
 function MessageBuilder:createUserInput(inputType, ...)
     if inputType == self.ENUM_INPUT.KEYBOARD then
         local action, key = ...
-        key = string.upper(key)
+        -- key = string.upper(key)
         local cmd = table.concat({
             self.ENUM_INPUT.KEYBOARD,
             key,

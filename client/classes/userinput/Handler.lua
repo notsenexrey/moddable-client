@@ -1,13 +1,10 @@
 local Handler = {
-    keyboard = function(self, key, isPressed)
+    keyboard = function(self, key, action)
         local MessageBuilder = Packet.MessageBuilder
-        local actions = MessageBuilder.KEYBOARD_ACTION
-        local initialKey = key
-        local adaptedKey = UserInput.ScancodeAdapter(key)
         local packet = MessageBuilder:packUserInput(isPressed and {
-            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, actions.PRESSED, adaptedKey)
+            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, action, key)
         } or {
-            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, actions.RELEASED, adaptedKey)
+            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, action, key)
         })
         Packet.Controller:send(packet)
     end,

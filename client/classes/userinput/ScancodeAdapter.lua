@@ -5,7 +5,7 @@ local function register(from, to)
 end
 
 local function convert(keys, key)
-    return keys[key] or key
+    return string.upper(keys[key] or key)
 end
 
 local char = string.char

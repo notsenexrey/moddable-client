@@ -35,14 +35,25 @@ function love.load()
     Session.Session:login('34111', '1')
 end
 
+local KEYBOARD_REDIRECT_KEYS = {
+    ['return'] = true,
+    ['backspace'] = true,
+}
 function love.keypressed(key, scancode, isrepeat)
     if isrepeat then return end
-    UserInput.Handler:keyboard(scancode, true)
- end
+    if KEYBOARD_BYPASS_KEYS[key] then
+        UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.TYPED)
+    end
+    UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.PRESSED)
+end
 
- function love.keyreleased(key, scancode)
-    UserInput.Handler:keyboard(scancode, false)
- end
+function love.keyreleased(key, scancode)
+    UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.RELEASED)
+end
+
+function love.textinput(t)
+    UserInput.Handler:keyboard(t, Packet.MessageBuilder.KEYBOARD_ACTION.TYPED)
+end
 
 function love.update(dt)
     if Session.Session.isLoggedIn then
