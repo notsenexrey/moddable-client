@@ -51,6 +51,7 @@ function love.update(dt)
         if resp then
             Graphics.Main:process(resp)
         end
+        UserInput.Handler:heartbeat()
     end
     TaskManager:update()
 end

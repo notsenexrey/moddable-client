@@ -81,7 +81,7 @@ function MessageBuilder:createUserInput(inputType, ...)
 end
 
 local heartbeat = MessageBuilder.toShort(65000)
-function MessageBuilder:ping()
+function MessageBuilder:heartbeat()
     return self.ENUMS_CMD.CLIENT_STATUS .. heartbeat
 end
 
