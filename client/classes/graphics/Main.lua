@@ -258,7 +258,9 @@ do
         [2] = color_white,
         [3] = {1, 252/255, 191/255, 1},
         [4] = color_white,
-        [5] = color_white
+        [5] = color_white,
+        [65001] = color_white,
+        [65535] = color_white
     }
     local STATIC_POSITION = {
         [2] = function(layer, text, x, y)
