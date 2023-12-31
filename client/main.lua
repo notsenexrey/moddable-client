@@ -41,10 +41,10 @@ local KEYBOARD_REDIRECT_KEYS = {
 }
 function love.keypressed(key, scancode, isrepeat)
     if isrepeat then return end
+    UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.PRESSED)
     if KEYBOARD_REDIRECT_KEYS[key] then
         UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.TYPED)
     end
-    UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.PRESSED)
 end
 
 function love.keyreleased(key, scancode)
