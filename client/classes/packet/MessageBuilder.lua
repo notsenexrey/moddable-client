@@ -9,8 +9,8 @@ MessageBuilder.ENUM_INPUT = {
     MOUSE = '\x13'
 }
 MessageBuilder.MOUSE_ACTION = {
-    DOWN = 1,
-    UP = 2
+    DOWN = '\x00',
+    UP = '\x01'
 }
 MessageBuilder.KEYBOARD_ACTION = {
     PRESSED = '\x00',
@@ -58,6 +58,7 @@ function MessageBuilder:createUserInput(inputType, ...)
         return cmd
     elseif inputType == self.ENUM_INPUT.MOUSE then
         local x, y, key, isPressed = ...
+        local Main = Graphics.Main
         local layerId = Main:getHoveredPanel(x, y)
         local layer = Main.Layers[layerId]
         if layer then
@@ -66,10 +67,12 @@ function MessageBuilder:createUserInput(inputType, ...)
         end
         x = math.floor(x)
         y = math.floor(y)
+        x = MessageBuilder.toShort(x)
+        y = MessageBuilder.toShort(y)
         local cmd = table.concat({
-            inputType,
-            layerId,
-            key,
+            self.ENUM_INPUT.MOUSE,
+            char(layerId),
+            char(key),
             isPressed,
             x,
             y

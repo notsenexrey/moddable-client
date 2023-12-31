@@ -8,7 +8,7 @@ local function isBetween(x, min, max)
     return x >= min and x <= max
 end
 
-function Main:getHoveredPanel(self, x, y)
+function Main:getHoveredPanel(x, y)
     local top = 0
     for k, v in pairs(self.Layers) do
         if k > top and isBetween(x, v.x, v.x + v.w) and isBetween(y, v.y, v.y + v.h) then

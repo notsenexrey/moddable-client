@@ -1,10 +1,16 @@
 local Handler = {
     keyboard = function(self, key, action)
         local MessageBuilder = Packet.MessageBuilder
-        local packet = MessageBuilder:packUserInput(isPressed and {
+        local packet = MessageBuilder:packUserInput({
             MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, action, key)
-        } or {
-            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.KEYBOARD, action, key)
+        })
+        Packet.Controller:send(packet)
+    end,
+    mouse = function(self, key, action, x, y)
+        print(key, action, x, y)
+        local MessageBuilder = Packet.MessageBuilder
+        local packet = MessageBuilder:packUserInput({
+            MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.MOUSE, x, y, key, action)
         })
         Packet.Controller:send(packet)
     end,

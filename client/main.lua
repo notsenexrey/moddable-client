@@ -55,6 +55,14 @@ function love.textinput(t)
     UserInput.Handler:keyboard(t, Packet.MessageBuilder.KEYBOARD_ACTION.TYPED)
 end
 
+function love.mousepressed(x, y, button)
+    UserInput.Handler:mouse(button, Packet.MessageBuilder.MOUSE_ACTION.DOWN, x, y)
+end
+
+function love.mousereleased(x, y, button)
+    UserInput.Handler:mouse(button, Packet.MessageBuilder.MOUSE_ACTION.UP, x, y)
+end
+
 function love.update(dt)
     if Session.Session.isLoggedIn then
         local code, resp = Session.Session:tick(dt)
