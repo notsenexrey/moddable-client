@@ -41,7 +41,7 @@ local KEYBOARD_REDIRECT_KEYS = {
 }
 function love.keypressed(key, scancode, isrepeat)
     if isrepeat then return end
-    if KEYBOARD_BYPASS_KEYS[key] then
+    if KEYBOARD_REDIRECT_KEYS[key] then
         UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.TYPED)
     end
     UserInput.Handler:keyboard(UserInput.ScancodeAdapter(scancode), Packet.MessageBuilder.KEYBOARD_ACTION.PRESSED)
