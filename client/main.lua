@@ -83,6 +83,34 @@ local IGNORE_OFFSET = {
     [65535] = true
 }
 
+local color_white = {1,1,1,1}
+local color_black = {0,0,0,1}
+local function drawShadowedText(font, text, x, y, color, ax, ay)
+    local textObj = love.graphics.newText(font, text)
+    
+    ax = ax or 0
+    ay = ay or 0
+
+    x = math.floor(x - textObj:getWidth() * ax)
+    y = math.floor(y - font:getHeight() * ay)
+
+    love.graphics.setColor(color_black)
+
+    love.graphics.draw(textObj, x - 1, y - 1)
+    love.graphics.draw(textObj, x - 0, y - 1)
+    love.graphics.draw(textObj, x + 1, y - 1)
+
+    love.graphics.draw(textObj, x - 1, y)
+    love.graphics.draw(textObj, x + 1, y)
+
+    love.graphics.draw(textObj, x - 1, y + 1)
+    love.graphics.draw(textObj, x - 0, y + 1)
+    love.graphics.draw(textObj, x + 1, y + 1)
+
+    love.graphics.setColor(color or color_white)
+    love.graphics.draw(textObj, x, y)
+end
+
 function love.draw()
     love.graphics.setBlendMode("alpha", "alphamultiply")
     local font = love.graphics.getFont()
@@ -93,17 +121,11 @@ function love.draw()
         for textId, textContent in pairs(layer.textList) do
             local x, y = layer.x + textContent.x, layer.y + textContent.y
             if IGNORE_OFFSET[textId] then
-                local text = love.graphics.newText(font, textContent.string)
-                love.graphics.setColor(textContent.color)
-                love.graphics.draw(text, math.floor(x), math.floor(y - font:getHeight() * textContent.shift))
+                drawShadowedText(font, textContent.string, x, y, textContent.color, 0, textContent.shift)
             else
                 local splittedText = textContent.string:split('\n')
                 for lineId, lineString in ipairs(splittedText) do
-                    local text = love.graphics.newText(font, lineString)
-                    local x = x - text:getWidth() * 0.5
-                    local y = y - (#splittedText - lineId + textContent.shift + 2) * textHeight
-                    love.graphics.setColor(textContent.color)
-                    love.graphics.draw(text, math.floor(x), math.floor(y))    
+                    drawShadowedText(font, lineString, x, y, textContent.color, 0.5, #splittedText - lineId + textContent.shift + 2) 
                 end
             end
         end
