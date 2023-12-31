@@ -83,6 +83,10 @@ local IGNORE_OFFSET = {
     [65535] = true
 }
 
+local function clamp(x, min, max)
+    return math.max(math.min(x, max), min)
+end
+
 local color_white = {1,1,1,1}
 local color_black = {0,0,0,1}
 local function drawShadowedText(font, text, x, y, color, ax, ay)
@@ -93,6 +97,9 @@ local function drawShadowedText(font, text, x, y, color, ax, ay)
 
     x = math.floor(x - textObj:getWidth() * ax)
     y = math.floor(y - font:getHeight() * ay)
+
+    x = clamp(x, 5, Graphics.Main.Layers[0].w - textObj:getWidth() - 5)
+    y = clamp(y, 5, Graphics.Main.Layers[0].h - textObj:getHeight() - 5)
 
     love.graphics.setColor(color_black)
 
