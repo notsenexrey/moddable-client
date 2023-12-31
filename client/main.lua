@@ -76,13 +76,14 @@ local IGNORE_OFFSET = {
 }
 
 function love.draw()
+    love.graphics.setBlendMode("alpha", "alphamultiply")
     local font = love.graphics.getFont()
     local textHeight = font:getHeight()
     for layerId, layer in pairs(Graphics.Main.Layers) do
         love.graphics.setColor({1, 1, 1, 1})
         love.graphics.draw(layer.canvas, layer.x, layer.y)
         for textId, textContent in pairs(layer.textList) do
-            local x, y = textContent.x, textContent.y
+            local x, y = layer.x + textContent.x, layer.y + textContent.y
             if IGNORE_OFFSET[textId] then
                 local text = love.graphics.newText(font, textContent.string)
                 love.graphics.setColor(textContent.color)

@@ -167,6 +167,7 @@ do
         normalizeColor(color)
         layer.currentColor = color
         love.graphics.setColor(color)
+        love.graphics.setBlendMode("alpha", "alphamultiply")
     end
 
     C[E.SET_COLOR_WITH_ALPHA] = function(data)
@@ -174,6 +175,8 @@ do
         local color = {data.r, data.g, data.b, data.a}
         normalizeColor(color)
         layer.currentColor = color
+        love.graphics.setColor(color)
+        love.graphics.setBlendMode("replace", "premultiplied")
     end
 
     -- Bitwise right shift
@@ -227,6 +230,7 @@ do
         -- normalizeColor(color)
         layer.currentColor = color
         love.graphics.setColor(color)
+        love.graphics.setBlendMode("alpha", "alphamultiply")
     end
 
     C[E.CACHE_CURRENT_COLOR] = function(data)
@@ -247,6 +251,7 @@ do
             love.graphics.setColor({1,1,1,1})
             print('trying to set an invalid color')
         end
+        love.graphics.setBlendMode("alpha", "alphamultiply")
     end
 
 end
@@ -276,6 +281,11 @@ do
         [4] = function(layer, text, x, y)
             x = (layer.w - text:getWidth()) * 0.5
             y = 10
+            return x, y
+        end,
+        [100] = function(layer, text, x, y)
+            x = layer.w * 0.5
+            y = 2 + text:getHeight() * 2
             return x, y
         end,
         [65001] = function(layer, text, x, y)
@@ -370,7 +380,7 @@ do
         C[E.DESTROY_SUB_WINDOW](data)
 
         local canvas = love.graphics.newCanvas(data.w, data.h)
-        -- layer:setFilter("nearest", "nearest")
+        canvas:setFilter("nearest", "nearest")
 
         Main.Layers[data.subwindowId] = {
             canvas = canvas,
