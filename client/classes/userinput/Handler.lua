@@ -7,7 +7,6 @@ local Handler = {
         Packet.Controller:send(packet)
     end,
     mouse = function(self, key, action, x, y)
-        print(key, action, x, y)
         local MessageBuilder = Packet.MessageBuilder
         local packet = MessageBuilder:packUserInput({
             MessageBuilder:createUserInput(Packet.MessageBuilder.ENUM_INPUT.MOUSE, x, y, key, action)
