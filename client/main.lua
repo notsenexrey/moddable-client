@@ -26,6 +26,7 @@ function love.load()
     socket = require('socket')
 
     TaskManager = require('workaround/backgroundDownload')
+    hook = require('workaround/hooks')
     Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer', 'MessageBuilder')
     Session = loadmodule('session', 'Session')
     Graphics = loadmodule('graphics', 'Main')

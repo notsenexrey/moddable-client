@@ -42,6 +42,7 @@ C[E.CREATE_WINDOW] = function(data)
     Main.colorCache = {}
     Main.resourceCache = {}
     Main.playingSounds = {}
+    hook.call('onStart', data.winid, data.w, data.h)
 end
 
 C[E.ONE_FRAME_NO_INFO] = function(data)
@@ -53,6 +54,8 @@ C[E.ONE_FRAME_NO_INFO] = function(data)
         love.graphics.setCanvas(layer.canvas)
     end
 
+    local frameStartedAt = love.timer.getTime()
+    hook.call('preFrame', #data.render)
     for orderedId, cmdData in ipairs(data.render) do
         local foo = C[cmdData.id]
         if foo then
@@ -64,6 +67,7 @@ C[E.ONE_FRAME_NO_INFO] = function(data)
             -- Session.Session:shutdown()
         end
     end
+    hook.call('postFrame', #data.render, love.timer.getTime() - frameStartedAt)
 
     love.graphics.setCanvas()
 end
@@ -166,6 +170,10 @@ do
         local color = {data.r, data.g, data.b, 255}
         normalizeColor(color)
         layer.currentColor = color
+        local overrides = hook.call('onSetColor', color)
+        if overrides and overrides[1] then
+            color = overrides[1]
+        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("alpha", "alphamultiply")
     end
@@ -175,6 +183,10 @@ do
         local color = {data.r, data.g, data.b, data.a}
         normalizeColor(color)
         layer.currentColor = color
+        local overrides = hook.call('onSetColor', color)
+        if overrides and overrides[1] then
+            color = overrides[1]
+        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("replace", "premultiplied")
     end
@@ -229,6 +241,10 @@ do
         }
         -- normalizeColor(color)
         layer.currentColor = color
+        local overrides = hook.call('onSetColor', color)
+        if overrides and overrides[1] then
+            color = overrides[1]
+        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("alpha", "alphamultiply")
     end
@@ -245,6 +261,12 @@ do
         local layer = Main.active
         local color = Main.colorCache[cacheId]
         layer.currentColor = color
+
+        local overrides = hook.call('onSetColor', color)
+        if overrides and overrides[1] then
+            color = overrides[1]
+        end
+        
         if color then
             love.graphics.setColor(color)
         else
@@ -337,6 +359,12 @@ do
             shift = shift,
             color = color
         }
+
+        local hookedText = hook.call('onSetText', text)
+        if hookedText and #hookedText > 0 then
+            text = hookedText[1]
+        end
+
         Main.active.textList[textId] = text
     end
 
@@ -371,6 +399,11 @@ do
         text.x = x
         text.y = y
         text.shift = shift
+
+        local hookedText = hook.call('onMoveText', text)
+        if hookedText and #hookedText > 0 then
+            Main.active.textList[textId] = hookedText[1]
+        end
     end
 end
 
@@ -382,7 +415,7 @@ do
         local canvas = love.graphics.newCanvas(data.w, data.h)
         canvas:setFilter("nearest", "nearest")
 
-        Main.Layers[data.subwindowId] = {
+        local layer = {
             canvas = canvas,
             x = data.x,
             y = data.y,
@@ -393,7 +426,9 @@ do
             rectSizeH = 1,
             textList = {}
         }
-
+        Main.Layers[data.subwindowId] = layer
+        hook.call('onCreateSubwindow', data.subwindowId, layer)
+        
         C[E.SWITCH_TO_SUB_WINDOW](data)
     end
 
@@ -405,6 +440,7 @@ do
         Main.activeId = new
         Main.active = layer
         love.graphics.setCanvas(layer.canvas)
+        hook.call('onSwitchFocus', prev, new)
     end
 
     C[E.SWITCH_BACK_TO_PREVIOUS_SUB_WINDOW] = function(data)
@@ -422,6 +458,7 @@ do
         if layer then
             layer.canvas:release()
             Main.Layers[data.subwindowId] = nil
+            hook.call('onDestroySubwindow', data.subwindowId, layer)
         end
     end
 end
@@ -433,7 +470,8 @@ do
         local color = { love.graphics.getColor() }
         love.graphics.setColor { 1, 1, 1, 1 }
         love.graphics.draw(resource.texture, data.x, data.y)
-        love.graphics.setColor(color)    
+        love.graphics.setColor(color)
+        hook.call('onDrawImage', resourceId)
     end
 
     C[E.RESOURCE_TYPE_PNG] = function(data, resourceId)
@@ -487,6 +525,7 @@ do
         src:setVolume(volume)
         src:play()
         Main.playingSounds[data.instance] = src
+        hook.call('onPlaySound', resourceId, data.instance)
     end
 
     C[E.RESOURCE_TYPE_SOUND_EFFECT] = function(data, resourceId)
@@ -523,6 +562,7 @@ do
         sound:stop()
         sound:release()
         playingSounds[data.instance] = nil
+        hook.call('onStopSound', resourceId, data.instance)
     end
 end
 
