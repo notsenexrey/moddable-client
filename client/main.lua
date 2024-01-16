@@ -26,11 +26,13 @@ function love.load()
 
     TaskManager = require('workaround/backgroundDownload')
     hook = require('workaround/hooks')
+    PluginHandler = require('plugins/loader')
     Packet = loadmodule('packet', 'Header', 'Controller', 'PacketBase', 'MessageDecomposer', 'MessageBuilder')
     Session = loadmodule('session', 'Session')
     Graphics = loadmodule('graphics', 'Main')
     UserInput = loadmodule('userinput', 'ScancodeAdapter', 'Handler')
 
+    PluginHandler:initialize()
     Session.Session:initialize()
     Session.Session:login('34111', '1')
 end
@@ -73,6 +75,7 @@ function love.update(dt)
         UserInput.Handler:heartbeat()
     end
     TaskManager:update()
+    PluginHandler:tryHotReload()
 end
 
 local IGNORE_OFFSET = {
