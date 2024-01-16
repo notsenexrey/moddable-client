@@ -22,7 +22,6 @@ function love.load()
         return module
     end
 
-    md5 = require('md5')
     socket = require('socket')
 
     TaskManager = require('workaround/backgroundDownload')

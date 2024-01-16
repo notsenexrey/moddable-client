@@ -63,7 +63,7 @@ function Session:login(name, password)
     if loginCode == 5 then
         print('salting password')
         local salt = readFollowingMessage(connection)
-        local saltedPassword = md5.sumhexa(password .. salt)
+        local saltedPassword = love.data.encode("string", "hex", love.data.hash('md5', password .. salt))
         connection:send(saltedPassword)
         connection:send('\x00')
         loginCode = string.byte(connection:receive(1))
