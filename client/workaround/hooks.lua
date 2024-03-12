@@ -17,4 +17,12 @@ function hook.call(eventName, ...)
     end
 end
 
+function hook.remove(eventName, hookName)
+    local list = hook.list
+    local event = list[eventName]
+    if event and event[hookName] then
+        event[hookName] = nil
+    end
+end
+
 return hook
