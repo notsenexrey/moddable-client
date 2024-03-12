@@ -12,11 +12,9 @@ end
 function hook.call(eventName, ...)
     local events = hook.list[eventName]
     if not events then return end
-    local callbackReturns = {}
     for hookName, hookCallback in next, events do
-        callbackReturns[hookName] = { hookCallback(...) }
+        hookCallback(...)
     end
-    return callbackReturns
 end
 
 return hook

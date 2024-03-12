@@ -157,6 +157,10 @@ do
 
         buffer:release()
         love.graphics.setColor({r,g,b,a})
+
+        if Main.activeId == 0 and data.destx == 4 or data.desty == 4 then
+            hook.call('onCameraMove', offsetX, offsetY)
+        end
     end
 
     local function normalizeColor(colorTable)
@@ -170,10 +174,6 @@ do
         local color = {data.r, data.g, data.b, 255}
         normalizeColor(color)
         layer.currentColor = color
-        local overrides = hook.call('onSetColor', color)
-        if overrides and overrides[1] then
-            color = overrides[1]
-        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("alpha", "alphamultiply")
     end
@@ -183,10 +183,6 @@ do
         local color = {data.r, data.g, data.b, data.a}
         normalizeColor(color)
         layer.currentColor = color
-        local overrides = hook.call('onSetColor', color)
-        if overrides and overrides[1] then
-            color = overrides[1]
-        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("replace", "premultiplied")
     end
@@ -241,10 +237,6 @@ do
         }
         -- normalizeColor(color)
         layer.currentColor = color
-        local overrides = hook.call('onSetColor', color)
-        if overrides and overrides[1] then
-            color = overrides[1]
-        end
         love.graphics.setColor(color)
         love.graphics.setBlendMode("alpha", "alphamultiply")
     end
@@ -260,13 +252,7 @@ do
         local cacheId = data.cacheid
         local layer = Main.active
         local color = Main.colorCache[cacheId]
-        layer.currentColor = color
-
-        local overrides = hook.call('onSetColor', color)
-        if overrides and overrides[1] then
-            color = overrides[1]
-        end
-        
+        layer.currentColor = color  
         if color then
             love.graphics.setColor(color)
         else
@@ -359,12 +345,11 @@ do
             shift = shift,
             color = color
         }
-
-        local hookedText = hook.call('onSetText', text)
-        if hookedText and #hookedText > 0 then
-            text = hookedText[1]
+        if STATIC_HOOK_NAMES[textId] then
+            hook.call(STATIC_HOOK_NAMES[textId], text)
+        else
+            hook.call('onSetText', textId, text)
         end
-
         Main.active.textList[textId] = text
     end
 
@@ -400,9 +385,10 @@ do
         text.y = y
         text.shift = shift
 
-        local hookedText = hook.call('onMoveText', text)
-        if hookedText and #hookedText > 0 then
-            Main.active.textList[textId] = hookedText[1]
+        if STATIC_HOOK_NAMES[textId] then
+            hook.call(STATIC_HOOK_NAMES[textId], text)
+        else
+            hook.call('onMoveText', textId, text, oldX, oldY)
         end
     end
 end
