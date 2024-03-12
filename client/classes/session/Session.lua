@@ -101,7 +101,7 @@ end
 
 local codes = Packet.Controller.States
 function Session:setupController()
-    self.connection:settimeout(0)
+    self.connection:settimeout(0.5)
     self.controller = Packet.Controller(self.connection)
 end
 
