@@ -76,8 +76,10 @@ function love.update(dt)
     end
     TaskManager:update()
     PluginHandler:tryHotReload()
+    hook.call('Tick', dt)
 end
 
 function love.draw()
     hook.call('RenderFrame')
+    hook.call('PostRenderFrame')
 end

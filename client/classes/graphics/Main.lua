@@ -267,6 +267,30 @@ end
 -- Draw Text Commands
 do
     local color_white = {1, 1, 1, 1}
+    local STATIC_IDS = {
+        [2] = 'CHARACTER_STATS',
+        [3] = 'LEFT_BOTTOM',
+        [4] = 'BROADCAST_MSG',
+        [100] = 'HP_BAR_TARGET_NAME',
+        [65001] = 'LEFT_TOP',
+        [65535] = 'CENTERIZED',
+    }
+    local STATIC_NAMES = {
+        CHARACTER_STATS = 2,
+        LEFT_BOTTOM = 3,
+        BROADCAST_MSG = 4,
+        HP_BAR_TARGET_NAME = 100,
+        LEFT_TOP = 65001,
+        CENTERIZED = 65535,
+    }
+    local STATIC_HOOK_NAMES = {
+        [2] = 'Game_CharacterStatsUpdate',
+        [3] = 'Game_HintChange',
+        [4] = 'Game_OnBroadcastMessage',
+        [100] = 'Game_OnFocusTarget',
+        [65001] = 'Game_OnStatusMessage',
+        [65535] = 'Game_OnCenterizedMessage'
+    }
     local STATIC_COLOR = {
         [2] = color_white,
         [3] = {1, 252/255, 191/255, 1},
@@ -320,7 +344,9 @@ do
         end
 
         if str == '' then
+            local textData = Main.active.textList[textId]
             Main.active.textList[textId] = nil
+            hook.call('onRemoveText', textId, textData)
             return
         end
 
@@ -346,7 +372,7 @@ do
             color = color
         }
         if STATIC_HOOK_NAMES[textId] then
-            hook.call(STATIC_HOOK_NAMES[textId], text)
+            hook.call(STATIC_HOOK_NAMES[textId], textId, text.string)
         else
             hook.call('onSetText', textId, text)
         end
@@ -381,6 +407,7 @@ do
             print('trying to move an invalid text')
             return
         end
+        local oldX, oldY = text.x, text.y
         text.x = x
         text.y = y
         text.shift = shift
@@ -457,7 +484,7 @@ do
         love.graphics.setColor { 1, 1, 1, 1 }
         love.graphics.draw(resource.texture, data.x, data.y)
         love.graphics.setColor(color)
-        hook.call('onDrawImage', resourceId)
+        hook.call('onDrawImage', resourceId, data.x, data.y)
     end
 
     C[E.RESOURCE_TYPE_PNG] = function(data, resourceId)
@@ -471,6 +498,8 @@ do
                 h = t:getHeight()
             }
             resources[resourceId] = resource
+            local imageHash = love.data.hash('md5', data.data)
+            print(#imageHash, imageHash)
         end
         
         C[E.RESOURCE_TYPE_IMAGE_NO_DATA](data, resourceId)
@@ -498,6 +527,10 @@ do
             w = w,
             h = h
         }
+        local imageFile = rt:getImageData():encode()
+        local imageHash = love.data.hash('md5', imageFile:getString())
+        print(#imageHash, imageHash)
+        -- love.filesystem.write()
 
         C[E.RESOURCE_TYPE_IMAGE_NO_DATA](data, resourceId)
     end
@@ -510,7 +543,7 @@ do
         local src = love.audio.newSource(sound.sdata)
         src:setVolume(volume)
         src:play()
-        Main.playingSounds[data.instance] = src
+        Main.playingSounds[data.instance] = { src = src, resourceId = resourceId }
         hook.call('onPlaySound', resourceId, data.instance)
     end
 
@@ -544,11 +577,12 @@ do
     C[E.RESOURCE_TYPE_STOP_SOUND_EFFECT] = function(data, resourceId)
         local playingSounds = Main.playingSounds
         local sound = playingSounds[data.instance]
-        if not sound then return end
-        sound:stop()
-        sound:release()
+        if not (sound and sound.src) then return end
+        local src = sound.src
+        src:stop()
+        src:release()
         playingSounds[data.instance] = nil
-        hook.call('onStopSound', resourceId, data.instance)
+        hook.call('onStopSound', sound.resourceId, data.instance)
     end
 end
 
