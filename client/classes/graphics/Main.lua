@@ -340,6 +340,7 @@ do
             Main.active.textList = {
                 [4] = Main.active.textList[4]
             }
+            hook.call('onCleanupText')
             return
         end
 
@@ -363,11 +364,19 @@ do
             x, y = STATIC_POSITION[textId](Main.active, text, x, y)
         end
 
+        local styleTypes = {
+            [0] = 'plain',
+            [1] = 'italics',
+            [2] = 'bold',
+            [3] = 'small' -- potency conceal
+        }
+
         local text = {
             x = x,
             y = y,
             string = str,
             font = font,
+            style = styleTypes[style],
             shift = shift,
             color = color
         }
