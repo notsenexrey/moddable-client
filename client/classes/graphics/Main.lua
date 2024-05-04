@@ -635,8 +635,14 @@ function drawShadowedText(font, text, x, y, color, ax, ay)
     x = math.floor(x - textObj:getWidth() * ax)
     y = math.floor(y - font:getHeight() * ay)
 
-    x = clamp(x, 5, Graphics.Main.Layers[0].w - textObj:getWidth() - 5)
-    y = clamp(y, 5, Graphics.Main.Layers[0].h - textObj:getHeight() - 5)
+    local w, h, fl = love.window.getMode()
+    if Graphics.Main.Layers and Graphics.Main.Layers[0] then
+        w = Graphics.Main.Layers[0].w
+        h = Graphics.Main.Layers[0].h
+    end
+
+    x = clamp(x, 5, w - textObj:getWidth() - 5)
+    y = clamp(y, 5, h - textObj:getHeight() - 5)
 
     love.graphics.setColor(color_black)
 
