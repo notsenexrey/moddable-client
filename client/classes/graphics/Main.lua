@@ -465,15 +465,7 @@ do
         hook.call('onSwitchFocus', prev, new)
     end
 
-    C[E.SWITCH_BACK_TO_PREVIOUS_SUB_WINDOW] = function(data)
-        local prev = Main.activeId
-        local new = Main.prevActiveID
-        local layer = Main.Layers[new]
-        Main.prevActiveID = prev
-        Main.activeId = new
-        Main.active = layer
-        love.graphics.setCanvas(layer.canvas)
-    end
+    C[E.SWITCH_BACK_TO_PREVIOUS_SUB_WINDOW] = C[E.SWITCH_TO_SUB_WINDOW]
 
     C[E.DESTROY_SUB_WINDOW] = function(data)
         local layer = Main.Layers[data.subwindowId]
