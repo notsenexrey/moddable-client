@@ -8,6 +8,13 @@ local function isBetween(x, min, max)
     return x >= min and x <= max
 end
 
+function compare_colors(a, b)
+    for k, v in next, a do
+        if v ~= b[k] then return false end
+    end
+    return true
+end
+
 function Main:getHoveredPanel(x, y)
     local top = 0
     for k, v in pairs(self.Layers) do

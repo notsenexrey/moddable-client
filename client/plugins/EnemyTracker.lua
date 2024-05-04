@@ -41,13 +41,6 @@ local function recognize(str)
     return n, t, w, nc
 end
 
-local function compare_colors(a, b)
-    for k, v in next, a do
-        if v ~= b[k] then return false end
-    end
-    return true
-end
-
 -- all detected creatures
 local detected_all = {}
 
