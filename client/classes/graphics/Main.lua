@@ -123,10 +123,47 @@ do
         love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
     end
 
+    -- Other colors used in the health bar layer's palette:
+    -- 'border': {1, 176/255, 176/255, 1}
+    -- 'health': {1, 64/255, 64/255, 1}
+    -- 'background': {64/255, 64/255, 64/255, 1}
+    -- 'white': {1, 1, 1, 1}
+
+    local health_color = {1, 64/255, 64/255, 1}
+    local hp_bar_height = nil
+    local hp_segment_height = nil
+    local hp_current = 0
+    local hp_max = 0
+    local hud_font = love.graphics.newFont(24)
+
+    hook.add('PostRenderFrame', 'health', function()
+        local w, h, fl = love.window.getMode()
+        drawShadowedText(hud_font, ('%i/%i'):format(hp_current, hp_max), w * 0.5, 10, {1, 0.2, 0.2, 1}, 1, 1)
+    end)
+
     C[E.DRAW_FILLED_RECT_AT_XY] = function(data)
         Main.cursorX = data.x
         Main.cursorY = data.y
         love.graphics.rectangle('fill', Main.cursorX, Main.cursorY, Main.active.rectSizeW, Main.active.rectSizeH)
+
+        -- Health Bar tracking here
+        if Main.activeId == 1 then
+            local currentColor = Main.active.currentColor
+            if compare_colors(currentColor, health_color) then
+                local w, h = Main.active.rectSizeW, Main.active.rectSizeH
+                local current_bar_size = Main.active.h
+                if not hp_bar_height or hp_bar_height ~= current_bar_size then
+                    hp_bar_height = current_bar_size
+                    hp_segment_height = h
+                    hp_max = math.floor(hp_bar_height / (hp_segment_height + 1))
+                end
+                local prev_hp = hp_current
+                local new_hp = math.floor((hp_bar_height - data.y) / (hp_segment_height + 1))
+                if prev_hp == new_hp then return end
+                hp_current = new_hp
+                hook.call('HealthChanged', prev_hp, new_hp)
+            end
+        end
     end
 
     C[E.DRAW_FILLED_RECT_AT_Y_PLUS_ONE_REPEAT] = function(data)
